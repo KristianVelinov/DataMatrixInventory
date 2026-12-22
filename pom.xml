@@ -15,6 +15,7 @@
         <module>identity</module>
         <module>inventory-api</module>
         <module>scanner-gateway</module>
+        <module>document-api</module>
     </modules>
 
     <properties>
