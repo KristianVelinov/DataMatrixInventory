@@ -1,0 +1,95 @@
+/* A quiet look: white surfaces, one accent colour, no decoration. */
+.root {
+    -accent: #1f5fbf;
+    -line: #dfe3e8;
+    -quiet: #5f6b7a;
+    -surface: #f5f6f8;
+    -problem: #b3261e;
+    -fx-font-size: 13px;
+    -fx-base: #f5f6f8;
+    -fx-background: #f5f6f8;
+    -fx-accent: -accent;
+    -fx-focus-color: -accent;
+    -fx-faint-focus-color: transparent;
+}
+
+.button, .toggle-button, .combo-box, .date-picker {
+    -fx-background-color: -line, white;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+}
+.button { -fx-padding: 6 12 6 12; -fx-cursor: hand; }
+.button:hover, .combo-box:hover { -fx-background-color: #c3cad3, #fafbfc; }
+.button:focused, .combo-box:focused, .date-picker:focused { -fx-background-color: -accent, white; }
+.button.primary, .button.primary:focused { -fx-background-color: -accent; -fx-background-insets: 0; -fx-text-fill: white; }
+.button.primary:hover { -fx-background-color: #184c99; }
+.button.danger { -fx-text-fill: -problem; }
+.button.large { -fx-font-size: 15px; -fx-padding: 11 12 11 12; }
+
+.text-field, .password-field, .text-area {
+    -fx-background-color: -line, white;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-padding: 6 8 6 8;
+}
+.text-field:focused, .password-field:focused, .text-area:focused { -fx-background-color: -accent, white; }
+.text-area { -fx-padding: 1; }
+.text-area .content { -fx-background-color: white; -fx-background-radius: 5; }
+.combo-box .text-field, .date-picker .text-field { -fx-background-color: transparent; }
+.bits, .bits .text { -fx-font-family: "monospace"; }
+
+.invalid, .invalid:focused { -fx-background-color: -problem, white; -fx-border-color: -problem; -fx-border-radius: 6; }
+.problem { -fx-text-fill: -problem; }
+
+.page-title { -fx-font-size: 20px; -fx-font-weight: bold; }
+.heading { -fx-font-size: 14px; -fx-font-weight: bold; }
+.hint { -fx-text-fill: -quiet; }
+
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: -line;
+    -fx-border-radius: 8;
+    -fx-padding: 14;
+}
+.entry { -fx-border-color: -line transparent transparent transparent; -fx-padding: 8 0 2 0; }
+
+.login { -fx-padding: 40 16 24 16; }
+.page { -fx-padding: 18; -fx-max-width: 760; }
+.detail { -fx-padding: 14; }
+.list-side { -fx-padding: 14; }
+.form { -fx-hgap: 12; -fx-vgap: 8; -fx-padding: 2 12 2 2; }
+.facts { -fx-hgap: 14; -fx-vgap: 5; }
+
+.sidebar { -fx-background-color: #1d2633; -fx-padding: 12 8 12 8; -fx-pref-width: 150; }
+.sidebar .toggle-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-text-fill: #cdd5e0;
+    -fx-alignment: center-left;
+    -fx-padding: 9 12 9 12;
+    -fx-cursor: hand;
+}
+.sidebar .toggle-button:hover { -fx-background-color: #2b3748; }
+.sidebar .toggle-button:selected { -fx-background-color: -accent; -fx-text-fill: white; }
+.sidebar .toggle-button:disabled { -fx-opacity: 0.35; }
+
+.top-bar { -fx-background-color: white; -fx-border-color: transparent transparent -line transparent; -fx-padding: 8 14 8 14; }
+.message { -fx-padding: 4 14 4 14; -fx-background-color: white; -fx-border-color: -line transparent transparent transparent; -fx-text-fill: -quiet; }
+
+.split-pane { -fx-padding: 0; -fx-background-color: transparent; }
+.split-pane > .split-pane-divider { -fx-background-color: -line; -fx-padding: 0 1 0 1; }
+
+.table-view { -fx-background-color: -line, white; -fx-background-insets: 0, 1; -fx-background-radius: 8, 7; -fx-padding: 1; }
+.table-view .column-header-background, .table-view .column-header, .table-view .filler { -fx-background-color: white; }
+.table-view .column-header { -fx-border-color: transparent transparent -line transparent; -fx-size: 32; }
+.table-view .column-header .label { -fx-alignment: center-left; -fx-text-fill: -quiet; }
+.table-row-cell { -fx-cell-size: 32; -fx-background-color: white; }
+.table-row-cell:filled:hover { -fx-background-color: #f0f4fa; }
+.table-row-cell:filled:selected { -fx-background-color: #dbe7fa; }
+.table-view .table-cell { -fx-alignment: center-left; -fx-text-fill: #1c232b; }
+
+.plain-scroll, .plain-scroll > .viewport { -fx-background-color: transparent; -fx-padding: 0; }
+.label-preview { -fx-background-color: white; -fx-border-color: -line; -fx-border-radius: 6; }
+.up { -fx-text-fill: #1b7f3b; }
+.down { -fx-text-fill: -problem; }

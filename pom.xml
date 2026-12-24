@@ -17,6 +17,7 @@
         <module>scanner-gateway</module>
         <module>document-api</module>
         <module>client-api</module>
+        <module>desktop-client</module>
     </modules>
 
     <properties>
