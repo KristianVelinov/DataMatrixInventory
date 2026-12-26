@@ -18,6 +18,7 @@
         <module>document-api</module>
         <module>client-api</module>
         <module>desktop-client</module>
+        <module>system-tests</module>
     </modules>
 
     <properties>
