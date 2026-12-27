@@ -1,0 +1,256 @@
+@inventory = http://localhost:8080
+@gateway = http://localhost:8081
+@documents = http://localhost:8082
+# After signing up and creating a group, paste the two values here.
+@token = TOKEN
+@group = GROUP_ID
+
+### ---------- Accounts and groups ----------
+
+### Create an account (answers with a token)
+POST {{inventory}}/api/v1/auth/signup
+Content-Type: application/json
+
+{ "username": "kristian", "password": "change this password", "displayName": "Kristian" }
+
+### Sign in
+POST {{inventory}}/api/v1/auth/login
+Content-Type: application/json
+
+{ "username": "kristian", "password": "change this password" }
+
+### Who am I, and my groups
+GET {{inventory}}/api/v1/auth/session
+Authorization: Bearer {{token}}
+
+### Create a group (answers with its id and invite code)
+POST {{inventory}}/api/v1/groups
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Home lab" }
+
+### Join someone else's group
+POST {{inventory}}/api/v1/groups/join
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "inviteCode": "XXXX-XXXX-XXXX" }
+
+### Members
+GET {{inventory}}/api/v1/groups/{{group}}
+Authorization: Bearer {{token}}
+
+### Sign out
+POST {{inventory}}/api/v1/auth/logout
+Authorization: Bearer {{token}}
+
+### ---------- Boxes ----------
+
+### Create a box
+POST {{inventory}}/api/v1/boxes
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+Content-Type: application/json
+
+{ "name": "Кабели", "description": "USB и HDMI", "location": "Мазе" }
+
+### List and search
+GET {{inventory}}/api/v1/boxes?q=кабели
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### Read, with item counts
+GET {{inventory}}/api/v1/boxes/B0000001
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### Update (version must match the one you read)
+PUT {{inventory}}/api/v1/boxes/B0000001
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+Content-Type: application/json
+
+{ "version": 0, "name": "Кабели и адаптери", "location": "Мазе" }
+
+### Move the box with everything in it
+PUT {{inventory}}/api/v1/boxes/B0000001/location
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+Content-Type: application/json
+
+{ "location": "Таван" }
+
+### Contents
+GET {{inventory}}/api/v1/boxes/B0000001/items
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### Delete (only when empty)
+DELETE {{inventory}}/api/v1/boxes/B0000001
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### ---------- Items ----------
+
+### Create (put it in a box that exists, or use "location")
+POST {{inventory}}/api/v1/items
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+Content-Type: application/json
+
+{
+  "title": "Мултицет",
+  "category": "Уреди",
+  "quantity": 1,
+  "purchase": { "price": 45.50, "date": "2026-11-28" },
+  "placement": { "boxId": "B0000001" }
+}
+
+### Search
+GET {{inventory}}/api/v1/items?q=мулти
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### Read
+GET {{inventory}}/api/v1/items/A0000001
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### Update (version must match the one you read)
+PUT {{inventory}}/api/v1/items/A0000001
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+Content-Type: application/json
+
+{
+  "version": 0,
+  "title": "Мултицет UT61E",
+  "category": "Уреди",
+  "quantity": 1,
+  "purchase": { "price": 45.50 },
+  "placement": { "location": "Бюро" }
+}
+
+### Move
+PUT {{inventory}}/api/v1/items/A0000001/placement
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+Content-Type: application/json
+
+{ "location": "Рафт 2" }
+
+### Archive
+POST {{inventory}}/api/v1/items/A0000001/archive
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### Restore
+POST {{inventory}}/api/v1/items/A0000001/restore
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### Delete for good (cannot be undone)
+DELETE {{inventory}}/api/v1/items/A0000001
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### What a scanned ID refers to
+GET {{inventory}}/api/v1/records/A0000001
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### Make the sticker file match the database
+POST {{inventory}}/api/v1/labels/refresh
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### ---------- Scanner gateway ----------
+
+### Scan the next sticker in the file
+POST {{gateway}}/api/v1/scans
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### Scan a particular sticker
+POST {{gateway}}/api/v1/scans
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+Content-Type: application/json
+
+{ "position": 1 }
+
+### Decode raw bits (this symbol reads A0000001)
+POST {{gateway}}/api/v1/scans/raw
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+Content-Type: text/plain
+
+101010101010
+110010000011
+100000010000
+101011010011
+101101001000
+100000000001
+111011011000
+101000000001
+111111101000
+110010010101
+100010001010
+111111111111
+
+### What the sticker file holds
+GET {{gateway}}/api/v1/stickers
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### Label as SVG (use "Save response to file")
+GET {{gateway}}/api/v1/labels/A0000001?format=svg
+Authorization: Bearer {{token}}
+
+### Label as PDF, 0.5 mm per square
+GET {{gateway}}/api/v1/labels/A0000001?format=pdf&moduleMm=0.5
+Authorization: Bearer {{token}}
+
+### ---------- Documents ----------
+
+### Upload a file: change the path on the last line to a real file
+POST {{documents}}/api/v1/documents/files?fileName=manual.pdf&type=MANUAL&itemId=A0000001
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+Content-Type: application/pdf
+
+< ./manual.pdf
+
+### Add a link
+POST {{documents}}/api/v1/documents/links
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+Content-Type: application/json
+
+{ "url": "https://example.com/manual", "type": "MANUAL", "title": "Ръководство", "itemIds": ["A0000001"] }
+
+### Documents of an item
+GET {{documents}}/api/v1/documents?itemId=A0000001
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### Replace DOCUMENT_ID below with an "id" from the list
+GET {{documents}}/api/v1/documents/DOCUMENT_ID
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### Download the file
+GET {{documents}}/api/v1/documents/DOCUMENT_ID/content
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### Attach to another item
+PUT {{documents}}/api/v1/documents/DOCUMENT_ID/items/A0000002
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
+
+### Delete
+DELETE {{documents}}/api/v1/documents/DOCUMENT_ID
+Authorization: Bearer {{token}}
+X-Group-Id: {{group}}
