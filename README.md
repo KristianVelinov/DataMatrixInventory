@@ -13,6 +13,51 @@ Plain Java, HTTP + JSON, PostgreSQL, and a JavaFX desktop client.
 
 `inventory-api` also handles accounts, sign-in and groups.
 
+## Architecture
+
+Three small HTTP services and a desktop client. The services share code only through library
+modules, never through each other's classes.
+
+```mermaid
+flowchart LR
+    desktop["desktop-client<br/>JavaFX screens"] --> clientapi["client-api<br/>HTTP + JSON client"]
+    clientapi -->|HTTP + JSON| inventory["inventory-api :8080<br/>items, boxes, accounts, groups"]
+    clientapi -->|HTTP + JSON| gateway["scanner-gateway :8081<br/>decode scans, make labels"]
+    clientapi -->|HTTP + JSON| documents["document-api :8082<br/>files and links"]
+    inventory -->|add or remove stickers| gateway
+    gateway -->|check token, look up record| inventory
+    documents -->|check token and item| inventory
+    inventory --> db[("PostgreSQL")]
+    documents --> db
+    gateway --> stickers[/"data/stickers.txt"/]
+    documents --> files[/"data/documents/"/]
+```
+
+Inside each service the code is split into layers, and every arrow points inwards:
+
+```mermaid
+flowchart LR
+    http["http<br/>routes and JSON"] --> application["application<br/>use cases and the<br/>interfaces they need"]
+    persistence["persistence, storage<br/>SQL and files"] --> application
+    application --> domain["domain<br/>rules, no input or output"]
+```
+
+- **`domain`** holds the rules (for example what a valid purchase date is) and knows nothing
+  about HTTP, SQL or files.
+- **`application`** holds the use cases and declares the interfaces they need, such as
+  `ItemRepository`. It never imports JDBC, files or HTTP.
+- **`persistence` and `storage`** implement those interfaces. The data layer depends on the
+  logic's interfaces, so the logic never depends on the database.
+- **`http`** turns requests into use case calls and answers into JSON. It holds no business
+  rules and no SQL.
+- A **composition root** per service (`InventoryModule`, `IdentityModule`, `DocumentModule`,
+  `ScannerGateway`) is the only place that picks implementations and passes them in through
+  constructors.
+- `ArchitectureTest` in each module fails the build if a layer imports what it must not.
+
+The desktop client only calls the services over HTTP, through `client-api`. More detail,
+decisions and extension points: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
 ## Requirements
 
 - JDK 21 or newer
@@ -242,6 +287,37 @@ $env:INVENTORY_TEST_DB_URL = "jdbc:postgresql://localhost:5432/inventory_test"; 
 ```
 
 `INVENTORY_TEST_DB_USER` and `INVENTORY_TEST_DB_PASSWORD` default to `inventory`.
+
+## Design patterns
+
+### Repository
+
+- **Problem.** Use cases must load and save items, but SQL must not leak into the business
+  rules, and the rules must be testable without a database.
+- **Pattern.** Repository: the use cases talk to an interface that looks like a collection of
+  items. `JdbcItemRepository` implements it with handwritten PostgreSQL. Boxes, documents,
+  groups, users and sessions have the same shape.
+- **Why it fits.** The data store can be replaced by writing one class and changing the
+  composition root; the use cases stay untouched. The tests exploit this: `ItemCommandServiceTest`
+  runs the real `ItemCommandService` against an in-memory `ItemRepository`, with no database.
+- **Where.** `inventory-api/.../item/application/ItemRepository.java` (interface),
+  `inventory-api/.../item/persistence/JdbcItemRepository.java` (implementation),
+  `inventory-api/.../item/application/ItemCommandService.java` (user), wired in `InventoryModule`.
+  The same pairs exist in `box`, `documents` and `identity`.
+
+### Strategy
+
+- **Problem.** Labels are offered as SVG, PDF and PNG. A `LabelService` with an `if` for each
+  format would have to change every time a format is added.
+- **Pattern.** Strategy: `LabelRenderer` is the interface, and each format is its own
+  implementation. `LabelService` is given the available renderers, keeps them by `format()` and
+  hands the work to the one the caller asked for.
+- **Why it fits.** The format really is chosen at run time, from the request. A new format is a
+  new class plus one line in `ScannerGateway`; `LabelService` does not change. An unknown format
+  is refused with the list of the formats that exist.
+- **Where.** `scanner-gateway/.../label/LabelRenderer.java`, `SvgLabelRenderer.java`,
+  `PdfLabelRenderer.java`, `PngLabelRenderer.java`, `LabelService.java`; the renderers are
+  registered in `ScannerGateway.java`. Tested in `LabelRendererTest`.
 
 ## Inventory API (port 8080)
 
