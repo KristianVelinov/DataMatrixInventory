@@ -19,8 +19,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Base of the end-to-end tests. They run only when INVENTORY_TEST_DB_URL is set, and
- * <b>erase that database's data</b>, so its name must end in {@code _test}.
+ * Base of the end-to-end tests. They run against {@link TestDatabase} and <b>erase its data</b>.
+ * They are skipped, with a warning, only if that database cannot be reached.
  */
 abstract class SystemTest {
 
@@ -32,8 +32,7 @@ abstract class SystemTest {
     @BeforeEach
     void startServices() throws IOException, SQLException, InterruptedException {
         // Checked here rather than by a class annotation, which subclasses would not inherit.
-        String database = System.getenv("INVENTORY_TEST_DB_URL");
-        assumeTrue(database != null && !database.isBlank(), "INVENTORY_TEST_DB_URL is not set");
+        assumeTrue(TestDatabase.isReachable(), "the test database is not reachable");
         services = new Services(directory);
         services.wipeDatabase();
         // Most tests act as one person in one group.

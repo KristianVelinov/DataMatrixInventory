@@ -9,7 +9,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.inventory.system.Services.Answer;
 import com.inventory.system.Services.Session;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
@@ -270,10 +269,7 @@ class GroupSystemTest extends SystemTest {
     }
 
     private static void execute(String statement) throws SQLException {
-        try (Connection connection = DriverManager.getConnection(
-                        System.getenv("INVENTORY_TEST_DB_URL"),
-                        System.getenv().getOrDefault("INVENTORY_TEST_DB_USER", "inventory"),
-                        System.getenv().getOrDefault("INVENTORY_TEST_DB_PASSWORD", "inventory"));
+        try (Connection connection = TestDatabase.connect();
                 Statement jdbc = connection.createStatement()) {
             jdbc.execute(statement);
         }

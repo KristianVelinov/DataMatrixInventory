@@ -73,11 +73,13 @@ decisions and extension points: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
    sudo -u postgres psql < database/create-databases.sql # Linux
    ```
 
-2. Build:
+2. Build and test:
 
    ```bash
    mvn clean package
    ```
+
+   This also runs the tests, which use the database from step 1; see [Tests](#tests).
 
 3. Start each service in its own terminal, **from the project folder**, and `inventory-api`
    first (`document-api` needs the tables it creates):
@@ -272,21 +274,29 @@ or give both the same `SERVICE_KEY` (at least 24 characters without spaces).
 
 ## Tests
 
-`mvn package` runs the unit tests. The database and end-to-end tests are skipped unless a test
-database is named. **They erase all its accounts, groups and records**, and refuse any database not
-ending in `_test`. They use their own ports and temporary folders.
-
 ```bash
-# Linux / macOS
-INVENTORY_TEST_DB_URL=jdbc:postgresql://localhost:5432/inventory_test mvn clean package
+mvn clean package
 ```
 
-```powershell
-# Windows PowerShell
-$env:INVENTORY_TEST_DB_URL = "jdbc:postgresql://localhost:5432/inventory_test"; mvn clean package
-```
+One command builds the project and runs **all** tests: the unit tests, the database tests and
+the end-to-end tests of the services and the client.
 
-`INVENTORY_TEST_DB_USER` and `INVENTORY_TEST_DB_PASSWORD` default to `inventory`.
+The database and end-to-end tests use the `inventory_test` database and the `inventory` user
+that step 1 of [Set up and run](#set-up-and-run) created, so PostgreSQL must be running.
+**They erase all accounts, groups and records in that database**, and refuse any database whose
+name does not end in `_test`. They use their own ports and temporary folders.
+
+If PostgreSQL cannot be reached, those tests are skipped and a warning names the reason; the
+unit tests still run. A build that shows `Skipped` tests in the Maven summary did not reach the
+database.
+
+To use another test database, set these environment variables:
+
+| Variable                     | Default                                           |
+| ---------------------------- | ------------------------------------------------- |
+| `INVENTORY_TEST_DB_URL`      | `jdbc:postgresql://localhost:5432/inventory_test` |
+| `INVENTORY_TEST_DB_USER`     | `inventory`                                       |
+| `INVENTORY_TEST_DB_PASSWORD` | `inventory`                                       |
 
 ## Design patterns
 

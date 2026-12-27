@@ -3,6 +3,7 @@ package com.inventory.api;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -28,13 +29,11 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
 /**
- * Real HTTP against a real PostgreSQL. Runs only when INVENTORY_TEST_DB_URL is set, and
- * <b>erases that database's accounts, items and boxes</b>, so its name must end in {@code _test}.
+ * Real HTTP against a real PostgreSQL ({@link TestDatabase}). <b>Erases that database's accounts,
+ * items and boxes.</b> Skipped, with a warning, only if the database cannot be reached.
  */
-@EnabledIfEnvironmentVariable(named = "INVENTORY_TEST_DB_URL", matches = ".+")
 class ItemApiIntegrationTest {
 
     private static final HttpClient CLIENT = HttpClient.newHttpClient();
@@ -48,13 +47,10 @@ class ItemApiIntegrationTest {
 
     @BeforeAll
     static void start() throws IOException {
-        url = System.getenv("INVENTORY_TEST_DB_URL");
-        user = System.getenv().getOrDefault("INVENTORY_TEST_DB_USER", "inventory");
-        password = System.getenv().getOrDefault("INVENTORY_TEST_DB_PASSWORD", "inventory");
-        String database = url.split("\\?", 2)[0];
-        if (!database.endsWith("_test")) {
-            throw new IllegalStateException("Refusing to wipe a database whose name does not end in _test");
-        }
+        assumeTrue(TestDatabase.isReachable(), "the test database is not reachable");
+        url = TestDatabase.url();
+        user = TestDatabase.user();
+        password = TestDatabase.password();
         api = InventoryApi.start(new Config(Map.of(
                 "INVENTORY_PORT", "0",
                 "INVENTORY_DB_URL", url,

@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.inventory.system.Services.Answer;
 import com.inventory.system.Services.Session;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import org.junit.jupiter.api.Test;
@@ -199,9 +198,6 @@ class AccountSystemTest extends SystemTest {
     }
 
     private static Connection connect() throws Exception {
-        return DriverManager.getConnection(
-                System.getenv("INVENTORY_TEST_DB_URL"),
-                System.getenv().getOrDefault("INVENTORY_TEST_DB_USER", "inventory"),
-                System.getenv().getOrDefault("INVENTORY_TEST_DB_PASSWORD", "inventory"));
+        return TestDatabase.connect();
     }
 }

@@ -70,9 +70,9 @@ final class Services implements AutoCloseable {
     private static final Set<Integer> CHOSEN = ConcurrentHashMap.newKeySet();
 
     private final HttpClient client = HttpClient.newHttpClient();
-    private final String url = System.getenv("INVENTORY_TEST_DB_URL");
-    private final String user = System.getenv().getOrDefault("INVENTORY_TEST_DB_USER", "inventory");
-    private final String password = System.getenv().getOrDefault("INVENTORY_TEST_DB_PASSWORD", "inventory");
+    private final String url = TestDatabase.url();
+    private final String user = TestDatabase.user();
+    private final String password = TestDatabase.password();
 
     final Path stickerFile;
     final Path documentDirectory;
@@ -86,9 +86,6 @@ final class Services implements AutoCloseable {
     private Session session = Session.NOBODY;
 
     Services(Path directory) throws IOException {
-        if (!url.split("\\?", 2)[0].endsWith("_test")) {
-            throw new IllegalStateException("Refusing to wipe a database whose name does not end in _test");
-        }
         stickerFile = directory.resolve("stickers.txt");
         documentDirectory = directory.resolve("documents");
         startInventory();
