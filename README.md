@@ -329,6 +329,23 @@ To use another test database, set these environment variables:
   `PdfLabelRenderer.java`, `PngLabelRenderer.java`, `LabelService.java`; the renderers are
   registered in `ScannerGateway.java`. Tested in `LabelRendererTest`.
 
+### Adapter
+
+- **Problem.** The real scanner hardware does not exist yet, but scanning, decoding and the
+  record lookup must already work and be tested, and must not care where the bits come from.
+- **Pattern.** Adapter: `ScanSource` is the interface the scan endpoint needs ("give me the raw
+  bits of the next scan"). `EmulatedScanner` adapts a different interface, the sticker file
+  (`StickerStore`), to it. A source that cannot number its scans does not override `at(position)`
+  and the default refuses it.
+- **Why it fits.** A camera or USB reader has a completely different interface from a text file.
+  Wrapping each in a `ScanSource` keeps `ScanController`, `ScanService` and the Data Matrix
+  decoder identical for both. The planned hardware scanner will be one more implementation, and
+  the controller never names a concrete scanner (an `ArchitectureTest` rule enforces this).
+- **Where.** `scanner-gateway/.../scan/ScanSource.java` (interface),
+  `scanner-gateway/.../scan/EmulatedScanner.java` (adapter over `StickerStore`),
+  `scanner-gateway/.../http/ScanController.java` (user), chosen in `ScannerGateway.java`. Tested
+  in `ScanServiceTest`.
+
 ## Inventory API (port 8080)
 
 | Method and path                      | Purpose                                   | Success |

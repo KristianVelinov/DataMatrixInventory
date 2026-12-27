@@ -8,6 +8,7 @@ import com.inventory.common.auth.Credentials;
 import com.inventory.common.auth.GroupId;
 import com.inventory.common.client.ServiceUnavailableException;
 import com.inventory.common.error.DomainException;
+import com.inventory.common.error.ErrorType;
 import com.inventory.scanner.datamatrix.DataMatrixDecoder;
 import com.inventory.scanner.datamatrix.DataMatrixEncoder;
 import com.inventory.scanner.datamatrix.DecodingException;
@@ -81,6 +82,16 @@ class ScanServiceTest {
         assertEquals(1, scanner.next().position());
         assertThrows(DomainException.class, () -> scanner.at(3));
         assertThrows(DomainException.class, () -> scanner.at(0));
+    }
+
+    @Test
+    void aScannerThatCannotNumberItsScansRefusesToPickAPosition() {
+        ScanSource fixedScanner = () -> new ScanSource.Scan(null, "bits");
+
+        DomainException refusal = assertThrows(DomainException.class, () -> fixedScanner.at(1));
+
+        assertEquals(ErrorType.INVALID, refusal.type());
+        assertEquals("bits", fixedScanner.next().data());
     }
 
     private static ScanService service(InventoryLookup lookup) {

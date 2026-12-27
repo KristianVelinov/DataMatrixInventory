@@ -35,6 +35,11 @@ class ArchitectureTest {
         }
     }
 
+    @Test
+    void httpUsesTheScanSourceInterfaceNotAConcreteScanner() throws IOException {
+        assertNoImports("http", "com.inventory.scanner.scan.EmulatedScanner");
+    }
+
     private static void assertNoImports(String folder, String... forbidden) throws IOException {
         List<Path> sources;
         try (Stream<Path> files = Files.walk(ROOT.resolve(folder))) {

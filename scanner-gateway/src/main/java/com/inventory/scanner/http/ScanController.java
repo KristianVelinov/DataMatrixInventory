@@ -5,7 +5,6 @@ import com.inventory.common.http.HttpModule;
 import com.inventory.common.http.Request;
 import com.inventory.common.http.Response;
 import com.inventory.common.http.Router;
-import com.inventory.scanner.scan.EmulatedScanner;
 import com.inventory.scanner.scan.ScanService;
 import com.inventory.scanner.scan.ScanSource;
 import java.io.IOException;
@@ -17,9 +16,9 @@ public final class ScanController implements HttpModule {
     }
 
     private final ScanService scans;
-    private final EmulatedScanner scanner;
+    private final ScanSource scanner;
 
-    public ScanController(ScanService scans, EmulatedScanner scanner) {
+    public ScanController(ScanService scans, ScanSource scanner) {
         this.scans = scans;
         this.scanner = scanner;
     }

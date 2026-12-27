@@ -27,6 +27,7 @@ public final class EmulatedScanner implements ScanSource {
     }
 
     /** Scans the sticker at a 1-based position; {@link #next()} then continues after it. */
+    @Override
     public synchronized Scan at(int position) {
         List<RawSticker> roll = nonEmpty();
         if (position < 1 || position > roll.size()) {
