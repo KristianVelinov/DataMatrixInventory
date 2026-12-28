@@ -1,5 +1,6 @@
 package com.inventory.common.http;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -32,7 +33,7 @@ class TokenAccessGuardTest {
 
     @Test
     void publicRoutesNeedNothing() {
-        guard.check(Access.PUBLIC, name -> null);
+        assertDoesNotThrow(() -> guard.check(Access.PUBLIC, name -> null));
     }
 
     @Test
