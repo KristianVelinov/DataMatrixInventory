@@ -1,4 +1,4 @@
-package com.inventory.desktop.items;
+package com.inventory.desktop.shared;
 
 import com.inventory.client.model.ItemRow;
 import com.inventory.desktop.ui.Format;

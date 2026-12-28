@@ -6,7 +6,7 @@ import com.inventory.client.model.DocumentQuery;
 import com.inventory.client.model.DocumentType;
 import com.inventory.desktop.Screen;
 import com.inventory.desktop.Workspace;
-import com.inventory.desktop.items.ItemPicker;
+import com.inventory.desktop.shared.ItemPicker;
 import com.inventory.desktop.ui.DetailPane;
 import com.inventory.desktop.ui.Fields;
 import com.inventory.desktop.ui.Format;

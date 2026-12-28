@@ -1,4 +1,4 @@
-package com.inventory.desktop.boxes;
+package com.inventory.desktop.shared;
 
 import com.inventory.client.model.Box;
 import com.inventory.client.model.BoxPage;

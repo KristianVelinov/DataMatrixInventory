@@ -2,7 +2,7 @@ package com.inventory.desktop.items;
 
 import com.inventory.client.model.Placement;
 import com.inventory.desktop.Workspace;
-import com.inventory.desktop.boxes.BoxPicker;
+import com.inventory.desktop.shared.BoxPicker;
 import com.inventory.desktop.ui.Fields;
 import com.inventory.desktop.ui.InputException;
 import com.inventory.desktop.ui.Layouts;

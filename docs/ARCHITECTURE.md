@@ -53,6 +53,8 @@ desktop-client                               client-api
 ├── DesktopApp   composition root, sign-in ↔ main window     InventoryClient ─ one API class per area
 ├── shell        sidebar, group switcher                     Transport       the only HTTP and JSON code
 ├── items, boxes, documents, scan, group, account, auth      model           records mirroring the JSON
+├── labels       the label dialog that items, boxes and scan open
+├── shared       what more than one screen uses: record pickers, item columns
 └── ui           tables, forms, dialogs, background tasks
 ```
 
@@ -60,6 +62,10 @@ Screens see two small interfaces (`Workspace`, `AccountSession`), not the window
 virtual threads through `Tasks`, which also handles an ended session in one place. Forms turn
 text into values and show what the server refuses; the rules stay on the server. Hiding actions
 from roles that may not use them is a convenience: the services enforce roles themselves.
+
+Packages of the client depend on each other one way only (`ui` ← `shared` ← `documents` ←
+`items` ← `boxes` ← `shell`). When two screens need the same piece, it goes in `shared`, so
+neither screen imports the other; `ArchitectureTest` fails the build on a circle.
 
 ## Main flows
 

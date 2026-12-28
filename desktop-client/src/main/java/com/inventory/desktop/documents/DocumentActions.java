@@ -5,7 +5,7 @@ import com.inventory.client.model.DocumentType;
 import com.inventory.client.model.FileUpload;
 import com.inventory.client.model.LinkInput;
 import com.inventory.desktop.Workspace;
-import com.inventory.desktop.items.ItemPicker;
+import com.inventory.desktop.shared.ItemPicker;
 import com.inventory.desktop.ui.Dialogs;
 import com.inventory.desktop.ui.Fields;
 import com.inventory.desktop.ui.FormDialog;

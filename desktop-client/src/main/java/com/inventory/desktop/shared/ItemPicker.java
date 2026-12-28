@@ -1,4 +1,4 @@
-package com.inventory.desktop.items;
+package com.inventory.desktop.shared;
 
 import com.inventory.client.model.Archive;
 import com.inventory.client.model.ItemPage;
